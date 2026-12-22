@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Chola Quest: Path to Thanjavur</title>
+<meta name="claude:search" content="A 3D action-adventure game set in the Chola Empire. Choose a Chola emperor, explore a procedural landscape, meet NPCs, collect three sacred art pieces and place them in the Brihadeshwara Temple. Works with keyboard and mouse or touch joystick. Similar to a small educational exploration game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1410;font-family:Georgia,'Times New Roman',serif;color:#f5e6b8;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.pan{background:linear-gradient(145deg,#2b231c,#14100c);border:2px solid #d4a017;border-radius:10px;box-shadow:0 0 0 3px #1a1410,0 0 0 4px #8a6a10,0 8px 30px #000a}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));z-index:20}
+#title{display:flex;background:radial-gradient(ellipse at 50% 0,#3a2c1a99,#0a0806ee);overflow:auto;flex-direction:column;justify-content:flex-start;gap:10px}
+h1{margin:6px 0 0;font-size:clamp(26px,6vw,48px);letter-spacing:4px;color:#ffd24d;text-shadow:0 0 18px #c8860a,0 2px 0 #000;text-align:center}
+.sub{margin:0 0 6px;text-align:center;font-style:italic;opacity:.85;font-size:15px}
+#cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.card{width:250px;padding:12px;cursor:pointer;text-align:center;transition:.2s}
+.card.sel{transform:scale(1.04);border-color:#fff2b0;box-shadow:0 0 22px #ffc928,0 0 0 3px #1a1410}
+.card b{display:block;font-size:19px;color:#ffd24d}.card i{display:block;font-size:13px;margin:2px 0 6px;color:#e8c36a}.card p{margin:0;font-size:12.5px;line-height:1.4;opacity:.9}
+.sw{width:34px;height:8px;border-radius:4px;margin:0 auto 8px}
+.btn{font:bold 17px Georgia,serif;color:#2a1a00;background:linear-gradient(#ffe27a,#d4a017);border:2px solid #fff2b0;border-radius:8px;padding:10px 26px;cursor:pointer;box-shadow:0 3px 0 #7a5a00}
+.btn:active{transform:translateY(2px);box-shadow:none}
+#hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:none;justify-content:space-between;gap:8px;pointer-events:none;z-index:5;font-size:13px}
+#hud .pan{padding:7px 11px;line-height:1.35}
+#slots span{display:block}.done{color:#ffd24d}
+#prompt{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:none;padding:7px 16px;font-size:15px;z-index:6;white-space:nowrap}
+#dlg{position:fixed;left:50%;bottom:max(90px,calc(env(safe-area-inset-bottom) + 90px));transform:translateX(-50%);width:min(560px,94vw);padding:12px 16px;display:none;z-index:7;font-size:15px;line-height:1.45}
+#dlg b{color:#ffd24d;display:block;margin-bottom:3px}
+#banner{position:fixed;top:max(70px,calc(env(safe-area-inset-top) + 70px));left:50%;transform:translateX(-50%);width:min(600px,94vw);padding:14px 18px;display:none;z-index:8;font-size:14.5px;line-height:1.5;text-align:center}
+#banner h3{margin:0 0 6px;color:#ffd24d;font-size:18px}
+#toast{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);padding:12px 20px;display:none;z-index:9;text-align:center;max-width:90vw}
+#modal{background:#000a}
+#mbox{width:min(520px,96vw);max-height:96vh;overflow:auto;padding:16px;text-align:center}
+#mbox h2{margin:4px 0 6px;color:#ffd24d}#mbox p{font-size:14.5px;line-height:1.5;text-align:left;margin:8px 0 12px}
+#pv{border-radius:8px;background:radial-gradient(#5a4220,#150f08);border:1px solid #8a6a10;max-width:100%}
+#end{background:radial-gradient(#4a3510ee,#0a0806f5);flex-direction:column;overflow:auto;justify-content:flex-start;text-align:center;gap:8px}
+#end .pan{width:min(560px,94vw);padding:14px 18px;text-align:left;font-size:14px;line-height:1.5}
+#end li{margin:4px 0}
+#gold{position:fixed;inset:0;pointer-events:none;z-index:30;display:none}
+#joy,#act{display:none;position:fixed;z-index:6;touch-action:none}
+#joy{left:max(18px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:#14100c88;border:2px solid #d4a017aa}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:radial-gradient(#ffe27a,#b88a10);transform:translate(-50%,-50%);box-shadow:0 0 10px #000a}
+#act{right:max(20px,env(safe-area-inset-right));bottom:max(36px,env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;font:bold 13px Georgia,serif;color:#2a1a00;background:radial-gradient(#ffe27a,#c8960f);border:3px solid #fff2b0;padding:0;line-height:1.15}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><div class="pan" id="obj"></div><div class="pan" id="slots"></div></div>
+<div id="prompt" class="pan"></div><div id="dlg" class="pan"></div><div id="banner" class="pan"></div><div id="toast" class="pan"></div>
+<div id="joy"><div id="knob"></div></div><button id="act">Act</button>
+<div id="title" class="ov"><h1>CHOLA QUEST</h1><p class="sub">The Path to the Brihadeshwara Temple, Thanjavur</p><div id="cards"></div>
+<div style="text-align:center;margin-top:6px"><button class="btn" id="go">Begin the Expedition</button><p class="sub" style="font-size:12px;margin-top:8px">WASD / Arrows to move, drag to turn camera, Shift to run, E or Space to interact. On mobile: joystick + action button.</p></div></div>
+<div id="modal" class="ov"><div id="mbox" class="pan"><canvas id="pv" width="280" height="190"></canvas><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="collect">Collect Artifact</button></div></div>
+<div id="end" class="ov"><h1>Grand Coronation</h1><p class="sub" id="blessing"></p><div class="pan"><b style="color:#ffd24d">What you learned</b><ul id="learn" style="padding-left:18px;margin:6px 0 0"></ul></div><button class="btn" id="again">Play Again</button></div>
+<canvas id="gold"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
+const EMP=[
+{n:'Rajaraja I',t:'The Great Builder of Thanjavur',cr:0xffc928,ac:0xb71c1c,css:'#b71c1c',d:'Ruled 985–1014 CE. Raised the Brihadeshwara Temple and made the Cholas a mighty power of the south.'},
+{n:'Rajendra Chola I',t:'Conqueror of the Ganges & Seas',cr:0xffd54f,ac:0x1565c0,css:'#1565c0',d:'Ruled 1014–1044 CE. His armies marched to the Ganges and his fleets sailed to Southeast Asia.'},
+{n:'Rajadhiraja Chola I',t:'The Valiant Warrior King',cr:0xffb300,ac:0x2e7d32,css:'#2e7d32',d:'Ruled 1044–1054 CE. A fearless commander who led his armies from the front.'}];
+const ART=[
+{n:'Chola Stone Sculpture',h:'Chola sculptors carved gods and goddesses in granite with remarkable grace. Many figures stand in <b>Tribhanga</b>, the “three-bend” posture, where neck, waist and knee curve gently, giving living, expressive rhythm to solid stone. Such carvings adorn temple walls and niches.'},
+{n:'Bronze Nataraja',h:'Chola bronzes were cast by the <b>lost-wax technique (Madhuchchishtavidhana)</b>: a beeswax model is coated in clay, heated so the wax melts away, and molten bronze fills the hollow. Lord Shiva as Nataraja dances within the <b>Prabhamandala</b>, a ring of fire, in the cosmic dance of creation, preservation and destruction.'},
+{n:'Dravidian Temple Model',h:'The Dravidian style rises in a pyramidal tower, the <b>Vimana</b>, above the sanctum. The <b>Gopuram</b> is the grand gateway, and <b>Mandapas</b> are pillared halls for worship and gatherings. Chola builders carved sculptures and ornament directly into massive blocks of granite.'}];
+/* ---------- renderer / scene ---------- */
+const cv=$('c'),ren=new THREE.WebGLRenderer({canvas:cv,antialias:!touch,powerPreference:'high-performance'});
+ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.outputEncoding=THREE.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fd0ee);scene.fog=new THREE.Fog(0x8fd0ee,70,190);
+const cam=new THREE.PerspectiveCamera(55,1,.1,300);
+scene.add(new THREE.HemisphereLight(0xdcefff,0x4a6b3a,.95));
+const sun=new THREE.DirectionalLight(0xfff0c8,.95);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:90});sun.shadow.bias=-.0006;scene.add(sun,sun.target);
+function resize(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();const g=$('gold');g.width=innerWidth;g.height=innerHeight}
+addEventListener('resize',resize);
+/* ---------- procedural textures ---------- */
+function tex(w,fn,rep){const c=document.createElement('canvas');c.width=c.height=w;fn(c.getContext('2d'),w);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;if(rep)t.repeat.set(rep,rep);return t}
+const grassT=tex(128,(g,w)=>{g.fillStyle='#3f7d2b';g.fillRect(0,0,w,w);for(let i=0;i<1600;i++){g.fillStyle=`hsl(${85+rnd()*35},${45+rnd()*20}%,${22+rnd()*22}%)`;g.fillRect(rnd()*w,rnd()*w,2,4)}},40);
+const stoneT=tex(128,(g,w)=>{g.fillStyle='#b8a58c';g.fillRect(0,0,w,w);for(let i=0;i<900;i++){g.fillStyle=`rgba(${70+rnd()*80},${60+rnd()*70},${45+rnd()*60},.25)`;g.fillRect(rnd()*w,rnd()*w,3,3)}g.strokeStyle='#5a4a38';g.lineWidth=2;for(let i=0;i<=w;i+=32){g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.moveTo(i+(i/32%2)*16,i);g.lineTo(i+(i/32%2)*16,i+32);g.stroke()}},1);
+const goldT=tex(64,(g,w)=>{const q=g.createLinearGradient(0,0,w,w);q.addColorStop(0,'#8a5a00');q.addColorStop(.5,'#ffd34d');q.addColorStop(1,'#b8860b');g.fillStyle=q;g.fillRect(0,0,w,w);for(let i=0;i<200;i++){g.fillStyle=`rgba(255,240,160,${rnd()*.3})`;g.fillRect(rnd()*w,rnd()*w,2,1)}},1);
+const L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
+const stoneM=L(0xffffff,{map:stoneT}),graniteM=L(0xe6d2b8,{map:stoneT}),goldM=L(0xffffff,{map:goldT,emissive:0x553300});
+const B3=THREE.BoxGeometry,Cy=THREE.CylinderGeometry,Sp=THREE.SphereGeometry,Co=THREE.ConeGeometry;
+/* ---------- world helpers ---------- */
+const world=new THREE.Group();scene.add(world);const circ=[],box=[];
+function add(m,x,y,z,cast,par){m.position.set(x,y,z);m.castShadow=!!cast;(par||world).add(m);return m}
+const Bx=(w,h,d,m,x,y,z,c)=>add(new THREE.Mesh(new B3(w,h,d),m),x,y,z,c);
+const Cl=(r1,r2,h,m,x,y,z,c,s)=>add(new THREE.Mesh(new Cy(r1,r2,h,s||10),m),x,y,z,c);
+const colB=(x,z,w,d)=>{const o={x1:x-w/2,x2:x+w/2,z1:z-d/2,z2:z+d/2};box.push(o);return o};
+const colC=(x,z,r)=>circ.push({x,z,r});
+function blocked(x,z){if(Math.abs(x)>66||Math.abs(z)>66)return true;for(const c of circ){const dx=x-c.x,dz=z-c.z,r=c.r+.45;if(dx*dx+dz*dz<r*r)return true}for(const b of box)if(x>b.x1-.45&&x<b.x2+.45&&z>b.z1-.45&&z<b.z2+.45)return true;return false}
+function inst(geo,mat,mats,cast){const m=new THREE.InstancedMesh(geo,mat,mats.length);mats.forEach((a,i)=>m.setMatrixAt(i,a));m.castShadow=!!cast;world.add(m);return m}
+const D=new THREE.Object3D(),mx=(x,y,z,ry,sx,sy,sz)=>{D.position.set(x,y,z);D.rotation.set(0,ry||0,0);D.scale.set(sx||1,sy||sx||1,sz||sx||1);D.updateMatrix();return D.matrix.clone()};
+/* ground, paths, hills */
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),L(0xffffff,{map:grassT}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;world.add(ground);
+function strip(x,z,w,l){const t=stoneT.clone();t.needsUpdate=true;t.repeat.set(w/3,l/3);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,l),L(0xd8c8b0,{map:t}));m.rotation.x=-Math.PI/2;m.position.set(x,.03,z);m.receiveShadow=true;world.add(m);return m}
+strip(0,14,4.5,92);strip(0,12,80,3);strip(0,-37,4.5,12);strip(0,-46,4.5,8);
+const carpet=strip(0,-37,2.2,12);carpet.material=L(0xffc928,{emissive:0x664400,map:goldT});carpet.position.y=.06;carpet.visible=false;
+for(let i=0;i<14;i++){const a=i/14*6.283,h=new THREE.Mesh(new Co(20+rnd()*10,18+rnd()*14,8),L(0x3e6b36));h.position.set(Math.cos(a)*95,8,Math.sin(a)*95);world.add(h)}
+function pond(x,z,r){const m=new THREE.Mesh(new THREE.CircleGeometry(r,28),L(0x2a86b8,{emissive:0x0a3050,transparent:true,opacity:.88}));m.rotation.x=-Math.PI/2;m.position.set(x,.08,z);world.add(m);const rim=new THREE.Mesh(new THREE.TorusGeometry(r,.35,6,28),stoneM);rim.rotation.x=Math.PI/2;rim.position.set(x,.1,z);world.add(rim);colC(x,z,r)}
+pond(44,-4,9);pond(-48,-8,6);
+/* sites definition */
+const SITE=[[-30,-18],[34,6],[-38,28]],busy=[[0,52,9],[0,38,8],[0,12,8],[6,-8,8],[44,-4,15],[-48,-8,11],[-30,-18,14],[34,6,10],[-38,28,13],[20,-18,6],[-14,18,6],[14,34,6],[-20,44,6]];
+const free=(x,z)=>!(Math.abs(x)<4.5&&z>-48)&&Math.abs(z-12)>3&&z>-30&&!busy.some(b=>Math.hypot(x-b[0],z-b[1])<b[2]);
+/* palms, bushes (instanced) */
+{const tr=[],lf=[],bu=[];let n=0;while(n<42){const x=(rnd()-.5)*125,z=rnd()*95-28;if(!free(x,z))continue;n++;const h=5+rnd()*2.5,ry=rnd()*6;tr.push(mx(x,h/2,z,0,1,h,1));for(let k=0;k<5;k++)lf.push(mx(x,h,z,ry+k*1.2566,1+rnd()*.3));colC(x,z,.6)}
+inst(new Cy(.16,.26,1,6),L(0x7a5a3a),tr,true);const lg=new B3(.45,.06,3.6);lg.translate(1.7,0,0);lg.rotateZ(-.4);inst(lg,L(0x2f8a2f),lf,true);
+for(let i=0;i<70;i++){const x=(rnd()-.5)*130,z=rnd()*100-30;if(free(x,z))bu.push(mx(x,.4,z,0,.7+rnd()*.8,.6,.7+rnd()*.8))}inst(new Sp(1,6,5),L(0x2d7a2a),bu)}
+/* banyan grove */
+{const bm=L(0x1f6b2a),tm=L(0x5a4330);const ban=(x,z,s)=>{Cl(.6*s,.9*s,3*s,tm,x,1.5*s,z,true);for(let k=0;k<4;k++)add(new THREE.Mesh(new Sp(2.6*s,8,6),bm),x+(rnd()-.5)*2*s,3.8*s+rnd()*s,z+(rnd()-.5)*2*s,true);for(let k=0;k<5;k++){const a=rnd()*6.28;Cl(.08,.08,3.2*s,tm,x+Math.cos(a)*2*s,1.6*s,z+Math.sin(a)*2*s)}colC(x,z,1.1*s)};
+for(let a=.7;a<6;a+=.95)ban(SITE[2][0]+Math.cos(a)*9,SITE[2][1]+Math.sin(a)*9,1+rnd()*.3)}
+/* ruins */
+[[20,-18],[-14,18],[14,34],[-20,44]].forEach(([x,z])=>{Cl(4.2,4.4,.4,stoneM,x,.2,z,false,16);for(let k=0;k<6;k++){const a=k*1.05,h=1+rnd()*3.2,px=x+Math.cos(a)*3.2,pz=z+Math.sin(a)*3.2;Cl(.45,.5,h,stoneM,px,h/2,pz,true,8);colC(px,pz,.5);if(h>3)Bx(.9,.4,.9,stoneM,px,h+.2,pz,true)}const f=Cl(.4,.4,3,stoneM,x+1,.4,z-.5,true,8);f.rotation.z=1.5;f.rotation.y=.7});
+/* rocks + shrine */
+{const rk=[];for(let a=0;a<6.28;a+=.55){if(a>5.2||a<.3)continue;const r=7+rnd()*2,s=1.2+rnd()*1.3;rk.push(mx(SITE[0][0]+Math.cos(a)*r,s*.6,SITE[0][1]+Math.sin(a)*r,a,s,s*.9,s));colC(SITE[0][0]+Math.cos(a)*r,SITE[0][1]+Math.sin(a)*r,s*.9)}
+for(let i=0;i<12;i++){const x=(rnd()-.5)*120,z=rnd()*60-28;if(free(x,z)&&Math.hypot(x-SITE[0][0],z-SITE[0][1])>14)rk.push(mx(x,.5,z,rnd()*6,.8+rnd()))}inst(new THREE.DodecahedronGeometry(1,0),L(0x8a8a85),rk,true)}
+function shrine(x,z,sq,roof){Bx(sq,.5,sq,stoneM,x,.25,z,true);const h=sq/2-.5;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{Cl(.3,.35,3.2,stoneM,x+a*h,2.1,z+b*h,true,8);colC(x+a*h,z+b*h,.4)});if(roof==1){Bx(sq+.8,.4,sq+.8,graniteM,x,3.9,z,true);Bx(sq-1,.8,sq-1,graniteM,x,4.5,z,true)}else{const r=add(new THREE.Mesh(new Co(sq*.85,2.4,4),L(0xa8502e)),x,5,z,true);r.rotation.y=Math.PI/4}
+Cl(.7,.8,.8,stoneM,x,.9,z,true,12)}
+shrine(SITE[0][0],SITE[0][1],6,1);shrine(SITE[1][0],SITE[1][1],7,2);
+Cl(.7,.8,.8,stoneM,SITE[2][0],.4,SITE[2][1],true,12);
+/* ---------- characters ---------- */
+function human(o){const g=new THREE.Group(),sk=L(o.sk||0xa86f45),dk=L(0x2a1a10),cl=L(o.cl),ac=L(o.ac),wh=L(0xf6f2e8),gd=goldM,sb=L(0x4a2f1a),st=L(0xb8bcc2,{emissive:0x222222});
+const mk=(geo,m,x,y,z,p,rx,ry,rz)=>{const s=new THREE.Mesh(geo,m);s.position.set(x,y,z);if(rx||ry||rz)s.rotation.set(rx||0,ry||0,rz||0);s.castShadow=true;(p||g).add(s);return s},TR=(r,t,n)=>new THREE.TorusGeometry(r,t,5,n||12),H=Math.PI/2;
+const legs=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.14,.8,0);g.add(p);mk(new Cy(.115,.085,.8,8),sk,0,-.4,0,p);mk(new B3(.15,.07,.32),sb,0,-.78,.06,p);mk(new B3(.16,.02,.1),gd,0,-.74,.17,p);mk(TR(.088,.016),gd,0,-.68,0,p,H);return p});
+mk(new Cy(.27,.43,.64,14),cl,0,.78,0);mk(new B3(.2,.58,.05),ac,0,.76,.36,null,.1);mk(new B3(.1,.5,.03),ac,.24,.72,.28,null,0,0,-.12);mk(new B3(.3,.12,.02),wh,-.12,.5,.4);
+mk(new Cy(.29,.29,.09,14),gd,0,1.1,0);mk(new Sp(.05,8,6),ac,0,1.1,.29);
+mk(new Cy(.26,.2,.56,12),sk,0,1.38,0).scale.set(1.05,1,.72);
+mk(new B3(.1,.74,.36),wh,0,1.4,.02,null,0,0,.55);mk(new B3(.025,.74,.37),ac,.07,1.4,.02,null,0,0,.55);
+mk(TR(.19,.022),gd,0,1.56,.03,null,1.25);mk(TR(.14,.02),gd,0,1.5,.06,null,1.25);mk(new Sp(.04,8,6),ac,0,1.4,.2);
+if(o.th)mk(new B3(.02,.76,.37),wh,-.05,1.4,.025,null,0,0,-.6);
+if(o.ar){mk(new B3(.52,.46,.3),L(o.ar,{emissive:0x111111}),0,1.4,0);mk(new B3(.54,.05,.32),gd,0,1.64,0);mk(new B3(.54,.05,.32),gd,0,1.16,0)}
+if(o.ap)mk(new B3(.4,.5,.04),L(o.ac),0,1.25,.2);
+mk(new Cy(.075,.085,.14,8),sk,0,1.72,0);
+const hd=mk(new Sp(.2,14,12),sk,0,1.88,0);hd.scale.set(.88,1.05,.95);
+if(o.h!='bald'&&o.h!='helmet'){mk(new Sp(.2,10,8),dk,0,1.9,-.045).scale.set(.9,1,.9);mk(new Sp(.09,8,6),dk,0,2.0,-.17)}
+[-1,1].forEach(s=>{mk(new Sp(.045,6,5),sk,s*.18,1.88,0);mk(TR(.03,.01,8),gd,s*.185,1.82,0,null,0,H);mk(new Sp(.03,6,5),wh,s*.07,1.9,.17).scale.z=.6;mk(new Sp(.016,5,4),dk,s*.07,1.9,.19);mk(new B3(.085,.015,.02),dk,s*.07,1.96,.18)});
+mk(new Co(.025,.07,4),sk,0,1.86,.2,null,H);mk(new B3(.06,.012,.01),L(0x7a2a2a),0,1.78,.19);
+if(o.mo)mk(new B3(.13,.022,.03),dk,0,1.8,.195);if(o.tk)mk(new Sp(.018,5,4),L(o.tk),0,1.96,.19);
+if(o.h=='crown'){const y=2.0;mk(new Cy(.215,.22,.07,14),gd,0,y,0);mk(new Cy(.222,.222,.03,14),ac,0,y,0);mk(new Cy(.2,.215,.16,14),gd,0,y+.1,0);mk(new Cy(.14,.2,.18,14),gd,0,y+.27,0);mk(new Cy(.07,.14,.16,12),gd,0,y+.44,0);mk(new Sp(.05,8,6),gd,0,y+.56,0);mk(new Co(.03,.1,6),gd,0,y+.65,0);
+for(let k=0;k<10;k++){const a=k/10*6.283;mk(new Sp(.02,5,4),wh,Math.sin(a)*.21,y+.1,Math.cos(a)*.21)}mk(new THREE.OctahedronGeometry(.05),ac,0,y+.03,.22);[-1,1].forEach(s=>mk(new B3(.02,.14,.1),gd,s*.2,1.94,.02))}
+else if(o.h=='turban'){[[.19,1.98,o.ac],[.18,2.04,o.cl],[.16,2.1,o.ac]].forEach(([r,y,c])=>mk(TR(r,.06,14),L(c),0,y,0,null,H));mk(new Sp(.15,8,6),L(o.cl),0,2.1,0).scale.y=.7;mk(new B3(.12,.3,.04),L(o.cl),0,1.9,-.22,null,.2)}
+else if(o.h=='bald'){mk(new Sp(.05,6,5),dk,0,2.07,-.1);[1.955,1.935,1.915].forEach(y=>mk(new B3(.13,.008,.01),wh,0,y,.19));mk(TR(.13,.014,10),L(0x5a3a1a),0,1.66,0,null,H)}
+else{mk(new Sp(.23,12,8,0,6.28,0,1.5),st,0,1.9,0);mk(TR(.225,.015,14),gd,0,1.93,0,null,H);mk(new Co(.05,.25,6),L(0xb71c1c),0,2.2,0);mk(new B3(.03,.12,.02),st,0,1.88,.22)}
+const arms=[],elb=[];[-1,1].forEach(s=>{const p=new THREE.Group();p.position.set(s*.34,1.58,0);g.add(p);mk(new Sp(.085,8,6),sk,0,0,0,p);
+if(o.sh||o.ar){mk(new Sp(.13,8,6),o.ar?L(o.ar):ac,0,.03,0,p).scale.set(1.2,.7,1.1);mk(TR(.1,.015,10),gd,0,-.01,0,p,H)}
+mk(new Cy(.075,.062,.32,8),sk,0,-.17,0,p);mk(TR(.07,.018),gd,0,-.12,0,p,H);
+const e=new THREE.Group();e.position.set(0,-.33,0);e.rotation.x=-.35;p.add(e);mk(new Cy(.058,.048,.3,8),sk,0,-.15,0,e);mk(TR(.052,.014,8),gd,0,-.28,0,e,H);mk(new Sp(.055,8,6),sk,0,-.34,0,e);arms.push(p);elb.push(e)});
+const r=elb[1];
+if(o.p=='sword'){mk(new Cy(.02,.02,.14,6),sb,0,-.34,.04,r);mk(new Sp(.03,6,5),gd,0,-.43,.04,r);mk(new B3(.24,.035,.05),gd,0,-.26,.04,r);mk(new B3(.055,.9,.014),L(0xe8e8ee,{emissive:0x444444}),0,.2,.04,r);mk(new B3(.015,.7,.016),L(0x666a70),0,.14,.04,r);mk(new Co(.039,.1,4),L(0xe8e8ee,{emissive:0x444444}),0,.7,.04,r,0,.78);mk(new Sp(.025,6,5),ac,0,-.26,.04,r)}
+else if(o.p=='spear'){mk(new Cy(.022,.022,2.4,6),sb,0,-.1,.05,r);mk(new Co(.05,.3,6),st,0,1.25,.05,r);mk(new Sp(.04,6,5),L(0xb71c1c),0,1.0,.05,r)}
+else if(o.p=='chisel'){mk(new B3(.04,.28,.04),st,0,-.5,.06,r);mk(new Cy(.02,.02,.3,5),sb,0,-.5,.06,elb[0]);mk(new B3(.14,.1,.1),L(0x6a4a2a),0,-.65,.06,elb[0])}
+else if(o.p=='lamp'){mk(new Cy(.09,.05,.07,10),gd,0,-.4,.1,r);mk(new Cy(.02,.03,.1,6),gd,0,-.46,.1,r);mk(new Co(.03,.12,6),new THREE.MeshBasicMaterial({color:0xffb040}),0,-.3,.1,r)}
+return{g,legs,arms}}
+
+let P=null,emp=EMP[0];
+function setEmp(k){emp=EMP[k];if(P)scene.remove(P.g);P=human({cl:0xf3efe4,ac:emp.ac,h:'crown',p:'sword',sh:1,mo:1});P.g.position.set(0,0,52);P.g.rotation.y=Math.PI;scene.add(P.g)}
+/* NPCs */
+const NPC=[
+{n:'Royal Guard',x:3.5,z:40,o:{cl:0x8d2a1a,ac:0x444444,h:'helmet',p:'spear',ar:0x6b6b70,mo:1},t:'Hail, Majesty! Three sacred works of Chola art lie scattered across the land. Follow the road north to the crossroads, then look <b>west</b> into the great banyan grove. A golden light marks the place.'},
+{n:'Temple Priest',x:3.5,z:15,o:{cl:0xf2a020,ac:0xffffff,h:'bald',p:'lamp',th:1},t:'Om Namah Shivaya. At this crossroads, turn <b>east</b>. Beside the still waters, a pavilion guards the bronze Lord of the Dance, Nataraja.'},
+{n:'Royal Sthapathi (Sculptor)',x:6,z:-8,o:{cl:0xd8d0c0,ac:0x6a4a2a,h:'turban',p:'chisel',mo:1,ap:1,tk:0xc01010},t:'The stone sculpture waits <b>west</b>, among grey boulders, in a small rocky shrine. Gather all three works and the gate to Thanjavur in the north will open for you.'}];
+const inter=[];
+NPC.forEach(n=>{n.m=human(n.o);n.m.g.position.set(n.x,0,n.z);scene.add(n.m.g);colC(n.x,n.z,.5);const d=new THREE.Mesh(new THREE.OctahedronGeometry(.18),goldM);d.position.set(n.x,2.7,n.z);scene.add(d);n.d=d;
+inter.push({x:n.x,z:n.z,r:3.6,label:'Talk',ok:()=>1,go:()=>talk(n)})});
+/* ---------- artifacts ---------- */
+const TG=(r,t)=>new THREE.TorusGeometry(r,t||.02,5,14);
+function makeArt(i){const g=new THREE.Group(),S=graniteM,G=goldM,Br=new THREE.MeshStandardMaterial({color:0xc07a35,metalness:.45,roughness:.38,emissive:0x2a1000}),FL=new THREE.MeshBasicMaterial({color:0xffa030});
+const m=(geo,mt,x,y,z,rx,ry,rz)=>{const s=new THREE.Mesh(geo,mt);s.position.set(x,y,z);s.rotation.set(rx||0,ry||0,rz||0);g.add(s);return s},H=Math.PI/2;
+const lotus=(mt,r,y,n)=>{for(let k=0;k<n;k++){const a=k/n*6.283;m(new Co(.07*r,.2*r,5),mt,Math.cos(a)*r*.42,y,Math.sin(a)*r*.42,Math.sin(a)*.9,0,-Math.cos(a)*.9)}};
+if(i==0){m(new B3(1.1,.12,.7),S,0,.06,0);m(new B3(.95,.1,.58),S,0,.17,0);m(new Cy(.34,.4,.12,14),S,0,.28,0);lotus(S,.9,.33,12);
+m(new B3(1,.9,.1),S,0,.8,-.3);m(new THREE.CircleGeometry(.5,18,0,Math.PI),S,0,1.25,-.25);m(new THREE.TorusGeometry(.5,.03,6,24,Math.PI),G,0,1.25,-.24);[-.5,.5].forEach(x=>m(new B3(.04,.9,.12),G,x,.8,-.27));
+m(new Cy(.07,.06,.3,8),S,-.1,.5,0,0,0,.05);m(new Cy(.07,.06,.3,8),S,.14,.5,.02,0,0,-.12);m(new Cy(.17,.23,.42,10),S,.02,.68,0,0,0,.04);m(TG(.18),G,.04,.9,0,H);
+m(new Cy(.1,.12,.22,8),S,-.02,1.02,0,0,0,.08).scale.z=.75;m(new Sp(.17,10,8),S,-.06,1.22,0).scale.set(1.1,1,.7);m(new Cy(.04,.05,.1,6),S,-.02,1.38,0);m(new Sp(.095,10,8),S,.02,1.5,.01);
+m(new Cy(.04,.1,.2,8),G,.02,1.68,.01);m(new Sp(.025,6,5),G,.02,1.8,.01);m(TG(.14,.02),G,-.05,1.34,.1,1.2);m(TG(.1,.02),G,-.05,1.28,.12,1.2);
+[[-.25,1.1,.5],[.22,1.1,-.5]].forEach(([x,y,rz])=>{m(new Cy(.035,.03,.3,6),S,x,y,.05,0,0,rz);m(new Sp(.035,6,5),S,x*1.35,y-.12,.06)});
+[[-.3,1.38,-1.0],[.3,1.38,1.0]].forEach(([x,y,rz])=>m(new Cy(.03,.028,.3,6),S,x,y,0,0,0,rz));m(new Co(.04,.1,6),G,-.45,1.5,0,0,0,.3);m(new THREE.OctahedronGeometry(.05),G,.45,1.5,0)}
+else if(i==1){m(new Cy(.5,.55,.1,16),Br,0,.05,0);m(new Cy(.42,.5,.08,16),Br,0,.14,0);lotus(Br,1,.22,14);m(new Cy(.3,.34,.1,12),Br,0,.28,0);
+m(new B3(.3,.06,.14),Br,.12,.34,0);m(new Sp(.05,6,5),Br,-.04,.36,0);
+m(new Cy(.06,.05,.5,8),Br,-.05,.6,0,0,0,.05);m(new Cy(.05,.05,.45,8),Br,.14,.8,.05,0,0,1.15);m(new Sp(.05,6,5),Br,.34,.7,.05);
+m(new Cy(.1,.16,.3,10),Br,0,.85,0);m(TG(.12),G,0,.99,0,H);m(new Cy(.1,.12,.3,10),Br,0,1.12,0);m(new B3(.34,.07,.1),Br,0,1.28,0);m(new Sp(.085,10,8),Br,0,1.4,0);m(new Sp(.012,5,4),new THREE.MeshBasicMaterial({color:0xcc2200}),0,1.42,.08);
+for(let k=-2;k<=2;k++){const a=k*.55;m(new Co(.022,.3,5),Br,Math.sin(a)*.14,1.5+Math.cos(a)*.04,0,0,0,-a)}m(new THREE.TorusGeometry(.05,.01,4,10,4),G,0,1.5,.07);
+m(new Cy(.025,.022,.3,6),Br,.22,1.24,0,0,0,-1.0);m(new Co(.04,.08,8),G,.4,1.4,0);m(new Co(.04,.08,8),G,.4,1.32,0,Math.PI);
+m(new Cy(.025,.022,.3,6),Br,-.22,1.24,0,0,0,1.0);m(new Co(.05,.14,6),FL,-.4,1.38,0);
+m(new Cy(.025,.022,.3,6),Br,.2,1.08,.06,0,0,-.5);m(new Sp(.04,6,5),Br,.3,.98,.08);m(new Cy(.025,.022,.3,6),Br,-.1,1.05,.1,0,0,1.25);m(new Sp(.04,6,5),Br,.04,.98,.14);
+m(new B3(.3,.02,.06),Br,.3,1.12,-.05,0,0,.3);m(new B3(.3,.02,.06),Br,-.3,1.12,-.05,0,0,-.3);
+m(new THREE.TorusGeometry(.72,.04,8,32),Br,0,.9,0);m(new THREE.TorusGeometry(.64,.015,5,32),G,0,.9,0);
+for(let k=0;k<24;k++){const a=k/24*6.283;m(new Co(.04,.14,5),G,Math.cos(a)*.8,.9+Math.sin(a)*.8,0,0,0,a-H)}}
+else{m(new B3(1.5,.1,1.5),S,0,.05,0);m(new B3(1.2,.08,1.2),S,0,.14,0);
+[[0,-.68,1.4,.04],[-.7,0,.04,1.4],[.7,0,.04,1.4],[-.45,.68,.5,.04],[.45,.68,.5,.04]].forEach(([x,z,w,d])=>m(new B3(w,.14,d),S,x,.2,z));
+[[-.7,-.68],[.7,-.68],[-.7,.68],[.7,.68]].forEach(([x,z])=>{m(new B3(.1,.2,.1),S,x,.22,z);m(new Co(.05,.1,4),G,x,.37,z,0,.78)});
+m(new B3(.7,.12,.7),S,0,.24,0);for(let k=0;k<8;k++){const w=.62-k*.055,y=.35+k*.1;m(new B3(w,.09,w),S,0,y,0);m(new B3(w+.05,.02,w+.05),G,0,y+.055,0);if(k<5)[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>m(new Co(.018,.05,4),G,a*w*.52,y+.09,b*w*.52,0,.78))}
+m(new Cy(.09,.1,.08,8),S,0,1.2,0);m(new Sp(.11,10,8),S,0,1.27,0).scale.y=.6;m(new Sp(.06,8,6),G,0,1.38,0);m(new Co(.015,.1,5),G,0,1.5,0);
+m(new B3(.5,.04,.36),S,0,.3,.5);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>m(new Cy(.015,.015,.14,6),S,a*.2,.38,.5+b*.14));m(new B3(.56,.04,.4),S,0,.46,.5);
+[-.15,.15].forEach(x=>m(new B3(.16,.3,.16),S,x,.3,.76));m(new B3(.46,.08,.18),S,0,.5,.76);[.46,.38,.3,.22].forEach((w,k)=>{m(new B3(w,.07,.16-k*.025),S,0,.58+k*.08,.76);m(new B3(w+.02,.015,.17-k*.025),G,0,.62+k*.08,.76)});m(new Cy(.01,.015,.09,5),G,0,.95,.76)}
+return g}
+
+const arts=[],beamMat=new THREE.MeshBasicMaterial({color:0xffd24d,transparent:true,opacity:.24,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+SITE.forEach(([x,z],i)=>{const root=new THREE.Group();root.position.set(x,0,z);const it=makeArt(i);it.scale.setScalar(1.1);it.position.y=1.6;root.add(it);const bm=new THREE.Mesh(new Cy(.7,.7,16,12,1,true),beamMat);bm.position.y=8;root.add(bm);scene.add(root);
+const a={i,root,it,alive:true};arts.push(a);inter.push({x,z,r:3.8,label:'Inspect',ok:()=>a.alive,go:()=>openArt(a)})});
+/* ---------- temple ---------- */
+const flags=[];function flag(x,y,z,col){const p=Cl(.06,.06,5,L(0x553a1a),x,y+2.5,z);const g=new THREE.Group();g.position.set(x,y+4.4,z);const pl=new THREE.PlaneGeometry(1.6,.9);pl.translate(.8,0,0);g.add(new THREE.Mesh(pl,L(col,{side:THREE.DoubleSide,emissive:col,emissiveIntensity:.25})));world.add(g);flags.push(g)}
+{const TZ=-57;Bx(40,.5,40,stoneM,0,.15,-52,false);
+colB(-37.5,-32,65,2);colB(37.5,-32,65,2);Bx(65,4,2,stoneM,-37.5,2,-32,true);Bx(65,4,2,stoneM,37.5,2,-32,true);
+[-4.8,4.8].forEach(x=>{Bx(1.4,6.5,1.6,graniteM,x,3.25,-32,true);Cl(.5,.9,.8,goldM,x,6.9,-32,false)});
+const gate=colB(0,-32,9,1.6),barrier=new THREE.Mesh(new THREE.PlaneGeometry(9.2,6),new THREE.MeshBasicMaterial({color:0xffb300,transparent:true,opacity:.35,side:THREE.DoubleSide}));barrier.position.set(0,3,-32);world.add(barrier);window._gate={gate,barrier};
+/* courtyard walls */
+[[-12,-42,10,1.5],[12,-42,10,1.5],[0,-65,34,1.5],[-17,-53.5,1.5,23],[17,-53.5,1.5,23]].forEach(([x,z,w,d])=>{colB(x,z,w,d);Bx(w,3.2,d,graniteM,x,1.6,z,true);for(let k=0;k<Math.max(w,d)/2;k++){const o=k*2-Math.max(w,d)/2+1;Bx(.9,.5,.9,goldM,w>d?x+o:x,3.4,w>d?z:z+o,false)}});
+/* gopuram */
+[-5,5].forEach(x=>{colB(x,-42,4,4);Bx(4,5,4,graniteM,x,2.5,-42,true)});Bx(6,1.2,3.6,graniteM,0,5.6,-42,true);
+[14,12,10,8,6].forEach((w,k)=>{Bx(w,1.5,3.8-k*.4,graniteM,0,6.8+k*1.6,-42,true);Bx(w+.6,.25,4.2-k*.4,goldM,0,7.65+k*1.6,-42,false)});
+[-1.5,0,1.5].forEach(x=>Cl(.12,.2,1.2,goldM,x,15.4,-42,false,6));
+/* vimana */
+colB(0,TZ,15,15);Bx(15,2,15,graniteM,0,1.2,TZ,true);Bx(15.8,.3,15.8,goldM,0,2.3,TZ,false);
+for(let i=0;i<8;i++){const w=13-i*1.2,y=2.4+i*3+1.5;Bx(w,3,w,graniteM,0,y,TZ,true);Bx(w+.9,.35,w+.9,graniteM,0,y+1.65,TZ,true);if(i<6)[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>Bx(.8,.9,.8,goldM,a*(w/2+.2),y+2.2,TZ+b*(w/2+.2),false));
+if(i<7)for(let k=-1;k<=1;k+=2)Bx(.7,1.6,.1,stoneM,k*w*.28,y,TZ+w/2+.05,false)}
+Bx(2.4,3.6,.4,L(0x080808),0,3.8,TZ+7.6,false);Bx(3,.4,.6,goldM,0,5.8,TZ+7.6,false);
+Cl(1.9,2.4,1.5,graniteM,0,27.3,TZ,true,8);const dm=add(new THREE.Mesh(new Sp(2.4,12,8),graniteM),0,28.2,TZ,true);dm.scale.y=.6;
+add(new THREE.Mesh(new Sp(.95,12,10),goldM),0,30,TZ);add(new THREE.Mesh(new Co(.35,1.6,8),goldM),0,31.4,TZ);
+flag(0,30.5,TZ,0xff7a00);[-5,5].forEach(x=>flag(x,15.5,-42,0xd32f2f));[-16,16].forEach(x=>flag(x,3,-64,0xff7a00));
+/* Nandi (monolithic) facing the gate */
+const nd=new THREE.Group();nd.position.set(9,0,-38);nd.rotation.y=Math.atan2(9,4);world.add(nd);
+const nb=(geo,x,y,z)=>{const s=new THREE.Mesh(geo,graniteM);s.position.set(x,y,z);s.castShadow=true;nd.add(s);return s};
+nb(new B3(3,.7,4.6),0,.35,0);nb(new B3(1.5,1.1,2.6),0,1.35,.2);nb(new Sp(.6,8,6),0,2.1,.6);nb(new B3(.75,.8,1),0,1.9,-1.6);nb(new B3(.6,.5,.7),0,1.55,-2.3);nb(new Co(.1,.5,5),-.3,2.5,-1.6);nb(new Co(.1,.5,5),.3,2.5,-1.6);
+colC(9,-38,2.3);Cl(.5,.6,2,graniteM,-9,1,-38,true);
+/* pedestals */
+window._ped=[-6,0,6].map(x=>{const p={x,z:-46,filled:false};Cl(.7,.85,1.1,graniteM,x,.7,-46,true,12);const gl=Cl(.8,.8,.08,goldM,x,1.3,-46,false,16);p.gl=gl;colC(x,-46,.8);
+inter.push({x,z:-46,r:3.2,label:'Place Artifact',ok:()=>!p.filled&&nextArt()>=0,go:()=>place(p)});return p})}
+/* ---------- game state ---------- */
+let st='title',yaw=0,pitch=.4,dist=9,t=0,ph=0,cur=null,curArt=null,dlgNpc=null,lore=false;const col=[0,0,0],placed=[0,0,0];
+const nextArt=()=>[0,1,2].find(i=>col[i]&&!placed[i])??-1;
+function hud(){const nc=col.filter(Boolean).length,np=placed.filter(Boolean).length;
+$('obj').innerHTML=nc<3?`<b>Quest:</b> Find the 3 sacred art pieces (${nc}/3)`:np==0&&!lore?'<b>Quest:</b> Walk the golden path north to the Brihadeshwara Temple':`<b>Quest:</b> Place the artifacts on the pedestals (${np}/3)`;
+$('slots').innerHTML=ART.map((a,i)=>`<span class="${col[i]?'done':''}">${placed[i]?'🪔':col[i]?'✦':'◇'} ${a.n}</span>`).join('')}
+let tt;function toast(h,ms){const e=$('toast');e.innerHTML=h;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',ms||3200)}
+let bt;function banner(h,ms){const e=$('banner');e.innerHTML=h;e.style.display='block';clearTimeout(bt);bt=setTimeout(()=>e.style.display='none',ms||12000);e.onclick=()=>e.style.display='none'}
+function talk(n){dlgNpc=n;const d=$('dlg');d.innerHTML=`<b>${n.n}</b>${n.t}`;d.style.display='block'}
+/* preview */
+const pr=new THREE.WebGLRenderer({canvas:$('pv'),alpha:true,antialias:true});pr.setPixelRatio(1);pr.setSize(280,190,false);
+const ps=new THREE.Scene(),pc=new THREE.PerspectiveCamera(40,280/190,.1,20);pc.position.set(0,1.1,3.6);pc.lookAt(0,.75,0);ps.add(new THREE.HemisphereLight(0xffffff,0x554433,1.1));const pl=new THREE.DirectionalLight(0xffe6a0,.9);pl.position.set(2,3,3);ps.add(pl);let pit=null;
+function openArt(a){curArt=a;st='modal';$('dlg').style.display='none';if(pit)ps.remove(pit);pit=makeArt(a.i);pit.scale.setScalar(1.15);ps.add(pit);$('mt').textContent=ART[a.i].n;$('mp').innerHTML=ART[a.i].h;$('modal').style.display='flex';$('prompt').style.display='none';$('act').style.display='none'}
+$('collect').onclick=()=>{const a=curArt;a.alive=false;scene.remove(a.root);col[a.i]=1;$('modal').style.display='none';st='play';if(touch)$('act').style.display='block';hud();
+if(col.every(Boolean)){const g=window._gate;box.splice(box.indexOf(g.gate),1);g.barrier.visible=false;carpet.visible=true;toast('✦ All artifacts found! ✦<br>The northern gate to Thanjavur has opened.',4500)}else toast('Collected: '+ART[a.i].n)};
+function place(p){const i=nextArt();if(i<0)return;p.filled=true;placed[i]=1;const it=makeArt(i);it.scale.setScalar(.8);it.position.set(p.x,1.35,-46);scene.add(it);p.it=it;p.gl.material=L(0xffe27a,{emissive:0xffaa00});hud();toast('✦ '+ART[i].n+' placed ✦');
+if(placed.every(Boolean)){st='ending';setTimeout(finish,2000)}}
+function finish(){st='end';$('hud').style.display='none';['prompt','dlg','banner','act','joy'].forEach(i=>$(i).style.display='none');
+$('blessing').textContent=emp.n+', '+emp.t+' — crowned and blessed within the sanctum of Thanjavur.';
+$('learn').innerHTML=['<b>Stone sculpture:</b> granite figures in the graceful Tribhanga posture.','<b>Bronze Nataraja:</b> lost-wax casting (Madhuchchishtavidhana) and the Prabhamandala ring of fire.','<b>Dravidian architecture:</b> the Vimana tower, Gopuram gateway and pillared Mandapas.','<b>Brihadeshwara Temple:</b> built by Rajaraja I and consecrated in 1010 CE, entirely of granite, with a Vimana about 66 m tall, a massive granite apex capstone (Kumbam), a monolithic Nandi and famed Chola frescoes.'].map(s=>`<li>${s}</li>`).join('');
+$('end').style.display='flex';$('gold').style.display='block';burst()}
+$('again').onclick=()=>location.reload();
+/* particles */
+const pts=[];function burst(){const g=$('gold'),x=g.getContext('2d');for(let i=0;i<160;i++)pts.push({x:Math.random()*g.width,y:-Math.random()*g.height,v:60+Math.random()*120,s:2+Math.random()*4,w:Math.random()*6});
+(function f(){x.clearRect(0,0,g.width,g.height);pts.forEach(p=>{p.y+=p.v/60;p.x+=Math.sin(p.y/30+p.w)*.8;if(p.y>g.height)p.y=-10;x.fillStyle=`hsl(${42+p.w*3},100%,${55+p.s*3}%)`;x.shadowColor='#ffc928';x.shadowBlur=8;x.fillRect(p.x,p.y,p.s,p.s)});requestAnimationFrame(f)})()}
+/* ---------- input ---------- */
+const keys={};
+addEventListener('keydown',e=>{keys[e.code]=1;if(/^(Space|Arrow)/.test(e.code))e.preventDefault();if((e.code=='KeyE'||e.code=='Space'||e.code=='Enter')&&!e.repeat)act()});
+addEventListener('keyup',e=>keys[e.code]=0);
+function act(){if(st!='play')return;if(cur)cur.go()}
+$('act').addEventListener('pointerdown',e=>{e.preventDefault();act()});
+let drag=null;cv.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(drag&&e.pointerId==drag.id){yaw-=(e.clientX-drag.x)*.006;pitch=clamp(pitch+(e.clientY-drag.y)*.005,.1,1.3);drag.x=e.clientX;drag.y=e.clientY}});
+['pointerup','pointercancel'].forEach(v=>cv.addEventListener(v,e=>{if(drag&&e.pointerId==drag.id)drag=null}));
+cv.addEventListener('wheel',e=>{dist=clamp(dist+e.deltaY*.01,5,16)});
+const joy=$('joy'),kn=$('knob');let jid=null;const jv={x:0,y:0};
+function jm(e){const r=joy.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const m=r.width/2,l=Math.hypot(dx,dy);if(l>m){dx*=m/l;dy*=m/l}jv.x=dx/m;jv.y=dy/m;kn.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`}
+joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(e.pointerId);jm(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId==jid)jm(e)});
+const je=e=>{if(e.pointerId==jid){jid=null;jv.x=jv.y=0;kn.style.transform='translate(-50%,-50%)'}};joy.addEventListener('pointerup',je);joy.addEventListener('pointercancel',je);
+/* ---------- title ---------- */
+let sel=0;EMP.forEach((e,i)=>{const d=document.createElement('div');d.className='card pan'+(i?'':' sel');d.innerHTML=`<div class="sw" style="background:${e.css};box-shadow:0 0 8px ${e.css}"></div><b>${e.n}</b><i>${e.t}</i><p>${e.d}</p>`;d.onclick=()=>{sel=i;[...$('cards').children].forEach((c,k)=>c.classList.toggle('sel',k==i));setEmp(i)};$('cards').appendChild(d)});
+$('go').onclick=()=>{$('title').style.display='none';$('hud').style.display='flex';st='play';yaw=0;pitch=.4;if(touch){joy.style.display='block';$('act').style.display='block'}hud();
+banner('<h3>The Expedition Begins</h3>Seek three sacred Chola artworks across the land. Speak to the guards, priests and sculptors for directions.',9000)};
+/* ---------- loop ---------- */
+function wrapAng(d){return((d+Math.PI*3)%(Math.PI*2))-Math.PI}
+function update(dt){t+=dt;
+arts.forEach(a=>{if(a.alive){a.it.rotation.y+=dt;a.it.position.y=1.6+Math.sin(t*2+a.i)*.12}});
+inter.length;NPC.forEach(n=>{n.d.rotation.y+=dt*2;n.d.position.y=2.7+Math.sin(t*2)*.1});
+flags.forEach((f,k)=>f.rotation.y=Math.sin(t*3+k)*.35);
+if(window._ped)window._ped.forEach(p=>{if(!p.filled)p.gl.scale.setScalar(1+Math.sin(t*4)*.08);else p.it.rotation.y+=dt});
+sun.position.set(P.g.position.x+22,38,P.g.position.z+16);sun.target.position.copy(P.g.position);sun.target.updateMatrixWorld();
+if(st=='title'){const p=P.g.position;cam.position.set(p.x+Math.sin(t*.4)*5.5,2.6,p.z+Math.cos(t*.4)*5.5);cam.lookAt(p.x,1.2,p.z);P.g.rotation.y+=dt*.5;return}
+if(st=='play'){const sx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jv.x,fw=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-jv.y;
+let a=sx,b=fw;const l=Math.hypot(a,b);if(l>1){a/=l;b/=l}const p=P.g.position;
+if(l>.1){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),mx=fx*b-fz*a,mz=fz*b+fx*a,run=keys.ShiftLeft||keys.ShiftRight||Math.hypot(jv.x,jv.y)>.85,sp=(run?9:5.5)*Math.min(l,1);
+const nx=p.x+mx*sp*dt,nz=p.z+mz*sp*dt;if(!blocked(nx,p.z))p.x=nx;if(!blocked(p.x,nz))p.z=nz;
+P.g.rotation.y+=wrapAng(Math.atan2(mx,mz)-P.g.rotation.y)*Math.min(1,dt*12);ph+=dt*sp*1.5;const s=Math.sin(ph)*(run?.9:.65);
+P.legs[0].rotation.x=s;P.legs[1].rotation.x=-s;P.arms[0].rotation.x=-s*.8;P.arms[1].rotation.x=s*.5}
+else{ph=0;P.legs.concat(P.arms).forEach(m=>m.rotation.x*=.8)}
+P.g.position.y=l>.1?Math.abs(Math.sin(ph))*.06:0;
+NPC.forEach(n=>{const dx=p.x-n.x,dz=p.z-n.z;if(dx*dx+dz*dz<80)n.m.g.rotation.y+=wrapAng(Math.atan2(dx,dz)-n.m.g.rotation.y)*Math.min(1,dt*5)});
+if(dlgNpc&&Math.hypot(p.x-dlgNpc.x,p.z-dlgNpc.z)>7){$('dlg').style.display='none';dlgNpc=null}
+let best=null,bd=1e9;for(const it of inter){if(!it.ok())continue;const d=Math.hypot(p.x-it.x,p.z-it.z);if(d<it.r&&d<bd){best=it;bd=d}}cur=best;
+const pe=$('prompt');if(best){pe.style.display=touch?'none':'block';pe.textContent='[E] '+best.label;$('act').textContent=best.label}else{pe.style.display='none';$('act').textContent='—'}
+if(col.every(Boolean)&&!lore&&p.z<-36){lore=true;hud();banner('<h3>Brihadeshwara Temple, Thanjavur</h3>Built by Rajaraja I and consecrated in 1010 CE, this temple is raised entirely of granite. Its Vimana soars about 66 metres, crowned by the massive monolithic Kumbam capstone, and its inner walls hold famed Chola frescoes. Enter the courtyard and place the three artifacts on the glowing pedestals.',16000)}}
+if(st=='play'||st=='ending'||st=='modal'){const p=P.g.position;cam.position.set(p.x+Math.sin(yaw)*Math.cos(pitch)*dist,Math.max(.6,1.6+Math.sin(pitch)*dist),p.z+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(p.x,1.5,p.z)}
+if(st=='end'){const p=P.g.position;cam.position.set(p.x+Math.sin(t*.3)*9,4,p.z+Math.cos(t*.3)*9);cam.lookAt(p.x,2,p.z)}
+sun.position.set(P.g.position.x+22,38,P.g.position.z+16);sun.target.position.copy(P.g.position);sun.target.updateMatrixWorld()}
+let last=performance.now();
+function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);ren.render(scene,cam);if(st=='modal'&&pit){pit.rotation.y+=dt*.9;pr.render(ps,pc)}}
+resize();setEmp(0);requestAnimationFrame(loop);
+})();
+</script></body></html>
